@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /archive/peblla-site/fu/
+Disallow: /archive/peblla-site/spline/
