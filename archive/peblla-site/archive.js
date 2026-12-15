@@ -71,7 +71,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     say(internal
-      ? (zh ? "這一頁還沒修復 —— 存檔進行中。" : "This page isn’t part of the archive yet.")
+      ? (zh ? "這一頁不在存檔範圍內。" : "This page isn’t included in the archive.")
       : (zh ? "連到 Peblla 現行網站的連結,在存檔裡已關閉。" : "Links to live Peblla sites are turned off in this archived copy."));
   }, true);
 })();
