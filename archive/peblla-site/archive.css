@@ -79,3 +79,12 @@ html.pv-locked #mina-archive-badge { display: none; }
   transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
 }
 #mina-archive-toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* --- Direct Ordering hero at tablet widths ---------------------------------
+   The original page gives the 3D laptop only the height the text leaves inside
+   a 100vh box, so in windows 800-1199px wide (and not very tall) it shrank to a
+   thin strip. Give it a real height instead. */
+@media (min-width: 800px) and (max-width: 1199.98px) {
+  .framer-gzWW7 .framer-x8kliz, .framer-gzWW7 .framer-dcuzo4 { height: auto !important; }
+  .framer-gzWW7 .framer-r0pe7r-container { flex: none !important; height: 700px !important; }
+}
