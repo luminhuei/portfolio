@@ -1,8 +1,44 @@
 /* Slide-deck viewer — see deck.css. Markup: .deck > .deck-stage img.deck-main,
    .deck-count, [data-deck=prev|next|full] buttons, .deck-thumb buttons
-   (data-src = full-size slide, data-title = label). */
+   (data-src = full-size slide, data-title = label). Several decks can share a
+   page: the arrow keys drive the one in full screen, else the one holding
+   focus, else the one most visible on screen. */
 (function () {
-  document.querySelectorAll(".deck").forEach(initDeck);
+  const decks = [];
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+  document.querySelectorAll(".deck").forEach((el) => decks.push(initDeck(el)));
+  if (!decks.length) return;
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if (document.querySelector(".lightbox.open, .castores-viewer.on")) return;
+
+    let d = decks.find((x) => fsEl() === x.stage) ||
+            decks.find((x) => x.el.contains(document.activeElement));
+    if (!d) {
+      let best = 0;
+      decks.forEach((x) => {
+        const v = x.visible();
+        if (v > best) { best = v; d = x; }
+      });
+      if (!d || best < 0.35) return;
+    }
+    const full = fsEl() === d.stage; // Page Up/Down and Space only take over in full screen
+    const focused = d.el.contains(document.activeElement) && !full;
+    const k = e.key;
+    if (k === "ArrowRight" || (full && (k === "PageDown" || k === " "))) {
+      e.preventDefault(); d.go(d.index() + 1, focused);
+    } else if (k === "ArrowLeft" || (full && k === "PageUp")) {
+      e.preventDefault(); d.go(d.index() - 1, focused);
+    } else if (k === "Home" && focused) {
+      e.preventDefault(); d.go(0, true);
+    } else if (k === "End" && focused) {
+      e.preventDefault(); d.go(Infinity, true);
+    }
+  });
 
   function initDeck(deck) {
     const stage = deck.querySelector(".deck-stage");
@@ -89,7 +125,6 @@
     });
 
     // Full screen (hidden where the browser can't do it, e.g. iPhone Safari)
-    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
     const canFull = stage.requestFullscreen || stage.webkitRequestFullscreen;
     if (!canFull) fullBtn.hidden = true;
     fullBtn.addEventListener("click", () => {
@@ -97,32 +132,15 @@
       else (stage.requestFullscreen || stage.webkitRequestFullscreen).call(stage);
     });
 
-    // Arrow keys work while the slide is on screen (or full screen)
-    const onScreen = () => {
+    // Share of the slide that is on screen (0–1)
+    const visible = () => {
       const r = stage.getBoundingClientRect();
       const vh = window.innerHeight || document.documentElement.clientHeight;
       const seen = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-      return seen > Math.min(r.height, vh) * 0.35;
+      return Math.max(0, seen) / Math.min(r.height || 1, vh);
     };
-    document.addEventListener("keydown", (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (!(fsEl() === stage || deck.contains(document.activeElement) || onScreen())) return;
-      const tag = (document.activeElement && document.activeElement.tagName) || "";
-      if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
-      if (document.querySelector(".lightbox.open, .castores-viewer.on")) return;
-      const k = e.key;
-      const full = fsEl() === stage; // Page Up/Down and Space only take over in full screen
-      if (k === "ArrowRight" || (full && (k === "PageDown" || k === " "))) {
-        e.preventDefault(); show(index + 1, deck.contains(document.activeElement) && !fsEl());
-      } else if (k === "ArrowLeft" || (full && k === "PageUp")) {
-        e.preventDefault(); show(index - 1, deck.contains(document.activeElement) && !fsEl());
-      } else if (k === "Home" && deck.contains(document.activeElement)) {
-        e.preventDefault(); show(0, true);
-      } else if (k === "End" && deck.contains(document.activeElement)) {
-        e.preventDefault(); show(total - 1, true);
-      }
-    });
 
     show(0);
+    return { el: deck, stage, visible, go: show, index: () => index };
   }
 })();
