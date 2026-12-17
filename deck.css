@@ -119,3 +119,44 @@
   .deck-thumb { width: 104px; }
   .deck-stage { border-radius: 8px; }
 }
+
+/* Website section (brand.html): the site mockup is one big link to the archived site */
+.site-shot {
+  display: block;
+  position: relative;
+  margin-top: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f4f2;
+  box-shadow: 0 0 0 1px rgba(208, 205, 199, 0.6);
+}
+.site-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.site-shot:hover img,
+.site-shot:focus-visible img { transform: scale(1.02); }
+.site-shot:focus-visible { outline: 2px solid var(--ink, #111); outline-offset: 4px; }
+.site-shot-pill {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.82);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s;
+}
+.site-shot:hover .site-shot-pill { background: #111; }
+.site-cap a { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .site-shot img { transition: none; }
+  .site-shot:hover img, .site-shot:focus-visible img { transform: none; }
+}
