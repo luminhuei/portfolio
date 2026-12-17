@@ -1367,3 +1367,25 @@ html[lang="zh-Hant"] .toc-row:hover .toc-title { font-style: normal; color: var(
   .principles th, .principles td { padding: 12px 10px; }
   .principles td:first-child { width: 38%; }
 }
+
+/* ---------- Seasonal key-visual grid (Gong cha brand archive) ----------
+   Square Instagram-size KVs, three across, each with a quarter · name label. */
+.kv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.kv-item { min-width: 0; }
+.case .kv-grid img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1 / 1;
+  border-radius: 12px; background: var(--card-light);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.case .kv-grid img:hover { transform: scale(1.02); }
+.kv-label {
+  display: block; margin-top: 10px;
+  font-family: var(--mono); font-size: 13px; line-height: 1.5; color: var(--faint);
+}
+.kv-label b { color: var(--ink); font-weight: 500; }
+.case-section > figure.kv-figure + figure.kv-figure { margin-top: 56px; }
+@media (max-width: 720px) { .kv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (prefers-reduced-motion: reduce) {
+  .case .kv-grid img { transition: none; }
+  .case .kv-grid img:hover { transform: none; }
+}
