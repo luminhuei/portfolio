@@ -1389,3 +1389,4 @@ html[lang="zh-Hant"] .toc-row:hover .toc-title { font-style: normal; color: var(
   .case .kv-grid img { transition: none; }
   .case .kv-grid img:hover { transform: none; }
 }
+.kv-grid.kv-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
